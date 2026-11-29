@@ -70,3 +70,7 @@ targets = ["armv8-a"]
 [[sources]]
 url = "https://github.com/fermino/zfs-utils.git"
 targets = ["armv8-a", "armv8.2-a"]
+
+[[sources]]
+url = "https://github.com/fermino/zfs-linux-rpi-lts.git"
+targets = ["armv8-a", "armv8.2-a"]
