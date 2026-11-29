@@ -56,6 +56,10 @@ url = "https://github.com/fermino/raspberrypi-bootloader.git"
 targets = ["armv8-a", "armv8.2-a"]
 
 [[sources]]
+url = "https://github.com/fermino/firmware-raspberrypi.git"
+targets = ["armv8-a", "armv8.2-a"]
+
+[[sources]]
 url = "https://github.com/fermino/bootchain-rpi.git"
 targets = ["armv8-a", "armv8.2-a"]
 
