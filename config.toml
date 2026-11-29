@@ -8,7 +8,7 @@ remote = "repo:pkgs.fermino.me"
 
 # Optional public base URL of <remote>/archlinux. If set, build jobs add the hosted repo to
 # pacman.conf so a package can depend on one built in an earlier run.
-# public_url = "https://pkgs.fermino.me/archlinux"
+public_url = "https://pkgs.fermino.me/archlinux"
 
 # Build targets, named after the -march level they build for. A target is hosted at
 # archlinux/<arch>/<name>/. `arch` is the pacman arch the packages carry; targets of one arch
