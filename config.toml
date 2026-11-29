@@ -45,6 +45,11 @@ RUSTFLAGS="$RUSTFLAGS -C target-feature=+v8.2a"
 
 [[sources]]
 url = "https://github.com/fermino/linux-rpi.git"
+targets = ["armv8-a", "armv8.2-a"]
+
+[[sources]]
+url = "https://github.com/fermino/linux-rpi-lts.git"
+targets = ["armv8-a", "armv8.2-a"]
 
 [[sources]]
 url = "https://github.com/fermino/raspberrypi-bootloader.git"
