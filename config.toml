@@ -65,4 +65,4 @@ targets = ["armv8.2-a"]
 
 [[sources]]
 url = "https://github.com/fermino/trusted-firmware-a-rpi4.git"
-targets = ["armv8-a", "armv8.2-a"]
+targets = ["armv8-a"]
