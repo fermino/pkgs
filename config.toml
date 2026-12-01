@@ -21,11 +21,18 @@ arch = "x86_64"
 runner = "ubuntu-24.04"
 image = "x86_64"
 
-# the image's default -march=armv8-a
+# The aarch64 image is an ARMv8.2 port and defaults to
+# -march=armv8.2-a+..., so the baseline has to be set here.
 [targets."armv8-a"]
 arch = "aarch64"
 runner = "ubuntu-24.04-arm"
 image = "aarch64"
+makepkg_conf = '''
+CFLAGS="$(sed "s/-march=[^ ]*/-march=armv8-a/" <<<"$CFLAGS")"
+CXXFLAGS="$(sed "s/-march=[^ ]*/-march=armv8-a/" <<<"$CXXFLAGS")"
+FFLAGS="$(sed "s/-march=[^ ]*/-march=armv8-a/" <<<"$FFLAGS")"
+FCFLAGS="$(sed "s/-march=[^ ]*/-march=armv8-a/" <<<"$FCFLAGS")"
+'''
 
 [targets."armv8.2-a"]
 arch = "aarch64"
