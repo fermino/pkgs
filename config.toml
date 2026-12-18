@@ -92,3 +92,17 @@ targets = ["armv8-a", "armv8.2-a"]
 [[sources]]
 url = "https://github.com/fermino/zfs-linux-rpi-lts.git"
 targets = ["armv8-a", "armv8.2-a"]
+
+# ZFSBootMenu built on the target itself (SBCImages' zfsbootmenu `rootfs` method).
+# Last, after the zfs packages: zfsbootmenu needs zfs (and perl-boolean) to build.
+[[sources]]
+url = "https://aur.archlinux.org/perl-boolean.git"
+commit = "84c246609cc599479bee885f2aca6caf9eba735f"
+targets = ["armv8-a"]
+
+# The AUR only allows x86_64 here, but it's scripts and builds on aarch64 as is
+[[sources]]
+url = "https://aur.archlinux.org/zfsbootmenu.git"
+commit = "fd43fe2a739d9fec3351056185a2b13a822ab2ee"
+arch = ["aarch64"]
+targets = ["armv8-a"]
