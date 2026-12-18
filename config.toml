@@ -48,6 +48,9 @@ RUSTFLAGS="$RUSTFLAGS -C target-feature=+v8.2a"
 #   url:     clone URL (required)
 #   path:    subdirectory with the PKGBUILD (default: repo root)
 #   ref:     branch or tag to clone (default: the remote's default branch)
+#   commit:  commit to check out, pinning the packaging (e.g. an AUR package) to a reviewed state
+#   arch:    replaces the PKGBUILD's arch=() for picking targets; makepkg then runs with
+#            --ignorearch. For PKGBUILDs that build fine on more arches than they declare.
 #   targets: build only for these targets (default: every target the PKGBUILD's arch=() allows)
 
 [[sources]]

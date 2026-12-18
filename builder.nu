@@ -109,10 +109,16 @@ def ls-remote [url: string, ref: string] {
 # Clone a configured source and collect what the planner needs.
 def prepare-source [cfg: record, src: record, dir: string] {
     let branch = if $src.ref? != null { [--branch $src.ref] } else { [] }
-    ^git clone --quiet --depth 1 --no-tags ...$branch $src.url $dir
+    if $src.commit? != null {
+        # a full clone: servers needn't allow fetching an arbitrary commit by its hash
+        ^git clone --quiet --no-tags ...$branch $src.url $dir
+        ^git -C $dir checkout --quiet --detach $src.commit
+    } else {
+        ^git clone --quiet --depth 1 --no-tags ...$branch $src.url $dir
+    }
     let sub = $src.path? | default ''
     let pkgdir = $dir | path join $sub
-    let info = open --raw ($pkgdir | path join .SRCINFO) | parse-srcinfo
+    let info = open --raw ($pkgdir | path join .SRCINFO) | parse-srcinfo | with-arch $src.arch?
     let targets = $info | targets-for $cfg.targets $src.targets?
     # upstream heads, per arch since source_<arch> entries may differ
     let entries = $targets
@@ -131,6 +137,7 @@ def prepare-source [cfg: record, src: record, dir: string] {
         commit: (out git -C $dir rev-parse HEAD | str trim)
         tree: (out git -C $dir rev-parse $"HEAD:($sub)" | str trim)
         heads: $heads
+        ignorearch: ($src.arch? != null)
     }
 }
 
@@ -169,7 +176,7 @@ def "main plan" [--force] {
         removals: $removals
         hosted: ($tnames | reduce -f {} {|t acc| $acc | insert $t (($metas | get $t).db | is-not-empty) })
         sources: ($facts | reduce -f {} {|s acc|
-            $acc | insert $s.id { pkgbase: $s.id, pkgnames: $s.info.pkgnames, targets: $s.targets, tree: $s.tree, heads: $s.heads }
+            $acc | insert $s.id { pkgbase: $s.id, pkgnames: $s.info.pkgnames, targets: $s.targets, tree: $s.tree, heads: $s.heads, ignorearch: $s.ignorearch }
         })
     }
     $out | to nuon --indent 2 | save -f (work plan.nuon)
@@ -219,15 +226,17 @@ def "main build" [target: string] {
         print $"::group::($id)"
         let dir = work sources $id
         let env_ = [$"PATH=($SQ_GPG):/usr/bin" $"PKGDEST=($out)"]
+        # the config overrode the PKGBUILD's arch (see with-arch)
+        let arch_ = if ($plan.sources | get $id | get -o ignorearch | default false) { [--ignorearch] } else { [] }
         for k in (glob $"($dir)/keys/pgp/*.asc") { ^sudo -u builder -H env ...$env_ gpg --import $k }
         let ok = try {
             cd $dir
-            ^sudo -u builder -H env ...$env_ makepkg --syncdeps --rmdeps --cleanbuild --noconfirm --noprogressbar
+            ^sudo -u builder -H env ...$env_ makepkg --syncdeps --rmdeps --cleanbuild --noconfirm --noprogressbar ...$arch_
             true
         } catch { false }
         let files = if $ok {
             cd $dir
-            ^sudo -u builder -H env ...$env_ makepkg --packagelist | lines | where { path exists } | path basename
+            ^sudo -u builder -H env ...$env_ makepkg --packagelist ...$arch_ | lines | where { path exists } | path basename
         } else { [] }
         if ($files | is-not-empty) {
             # later sources may depend on this one

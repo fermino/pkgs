@@ -91,6 +91,16 @@ export def is-vcs []: record -> bool {
     $info.sources | columns | any {|a| ($info | vcs-sources $a | is-not-empty) }
 }
 
+# A source's .SRCINFO with its `arch` replaced by the config's, when the source sets one.
+# For PKGBUILDs that build fine on more arches than they declare (e.g. AUR packages,
+# which may only list x86_64); the build then runs makepkg with --ignorearch.
+export def with-arch [arch?: list]: record -> record {
+    let info = $in
+    if $arch == null { return $info }
+    if ($arch | is-empty) { error make { msg: $"($info.pkgbase): `arch` override is empty" } }
+    $info | update arch $arch
+}
+
 # Target names a source builds for: configured targets whose arch the PKGBUILD allows
 # (all of them for arch=any), narrowed by the source's own `targets` list if set.
 export def targets-for [targets: record, only?: list]: record -> list {

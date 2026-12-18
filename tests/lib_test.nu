@@ -150,6 +150,32 @@ def targets-any-and-override [] {
     assert equal ($x86 | targets-for $TARGETS [armv8-a]) []
 }
 
+# --- with-arch ---
+
+@test
+def with-arch-without-override-keeps-srcinfo [] {
+    let i = $SPLIT | parse-srcinfo
+    assert equal ($i | with-arch) $i
+    # what the builder passes for a source without `arch`
+    let unset = {}.arch?
+    assert equal ($i | with-arch $unset) $i
+}
+
+@test
+def with-arch-replaces-arch-for-targets [] {
+    let x86 = "pkgbase = a\n\tpkgver = 1\n\tpkgrel = 1\n\tarch = x86_64\n\npkgname = a\n" | parse-srcinfo
+    let arm = $x86 | with-arch [aarch64]
+    assert equal $arm.arch [aarch64]
+    assert equal ($arm | targets-for $TARGETS) [armv8-a armv8.2-a]
+    assert equal ($arm | targets-for $TARGETS [armv8-a]) [armv8-a]
+}
+
+@test
+def with-arch-refuses-empty [] {
+    let x86 = "pkgbase = a\n\tpkgver = 1\n\tpkgrel = 1\n\tarch = x86_64\n\npkgname = a\n" | parse-srcinfo
+    assert error { $x86 | with-arch [] }
+}
+
 # --- target-dir ---
 
 @test
